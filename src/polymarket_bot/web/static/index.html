@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Polymarket BTC Simulator</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <aside class="control-panel">
+        <div class="panel-card hero-card">
+          <p class="eyebrow">Virtual Money Simulator</p>
+          <h1>Polymarket BTC 5-Minute Bot</h1>
+          <p class="subcopy">
+            Run the real paper-trading logic against live market data, but fund
+            it with the virtual bankroll you choose.
+          </p>
+        </div>
+
+        <div class="panel-card">
+          <label class="field-label" for="virtual-bankroll"
+            >Virtual Bankroll (USD)</label
+          >
+          <input
+            id="virtual-bankroll"
+            class="money-input"
+            type="number"
+            min="5"
+            step="1"
+            value="1000"
+          />
+          <div class="button-row">
+            <button id="start-button" class="primary-button">
+              Start Simulation
+            </button>
+            <button id="stop-button" class="secondary-button">Stop</button>
+          </div>
+          <p id="form-message" class="form-message"></p>
+        </div>
+
+        <div class="panel-card status-card">
+          <span class="status-label">Session</span>
+          <strong id="running-status" class="status-pill idle">Idle</strong>
+          <p id="last-action" class="status-copy">No session running.</p>
+        </div>
+
+        <!-- Momentum Strategy Monitoring -->
+        <div class="panel-card momentum-card">
+          <span class="status-label">Momentum Strategy</span>
+          <div id="momentum-status" class="momentum-status">
+            <p id="momentum-enabled" class="momentum-enabled">Enabled</p>
+            <div class="momentum-metrics">
+              <div class="mini-metric">
+                <span>Entry Threshold</span>
+                <strong id="momentum-entry">0.85</strong>
+              </div>
+              <div class="mini-metric">
+                <span>Target</span>
+                <strong id="momentum-target">0.95</strong>
+              </div>
+              <div class="mini-metric">
+                <span>Stop Loss</span>
+                <strong id="momentum-stop">0.78</strong>
+              </div>
+            </div>
+          </div>
+          <button id="momentum-backtest-btn" class="secondary-button">
+            Run Backtest
+          </button>
+          <p id="momentum-message" class="form-message"></p>
+        </div>
+      </aside>
+
+      <main class="dashboard">
+        <section class="metrics-grid">
+          <article class="metric-card">
+            <span>Cash Balance</span>
+            <strong id="cash-balance">$0.00</strong>
+          </article>
+          <article class="metric-card">
+            <span>Equity</span>
+            <strong id="equity">$0.00</strong>
+          </article>
+          <article class="metric-card">
+            <span>Realized PnL</span>
+            <strong id="realized-pnl">$0.00</strong>
+          </article>
+          <article class="metric-card">
+            <span>Unrealized PnL</span>
+            <strong id="unrealized-pnl">$0.00</strong>
+          </article>
+          <article class="metric-card">
+            <span>Trades</span>
+            <strong id="trade-count">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Win Rate</span>
+            <strong id="win-rate">0%</strong>
+          </article>
+        </section>
+
+        <section class="detail-grid">
+          <article class="detail-card">
+            <div class="section-header">
+              <h2>Current Outcome</h2>
+              <span id="skip-reason" class="inline-badge"
+                >No skip recorded</span
+              >
+            </div>
+            <dl class="detail-list">
+              <div>
+                <dt>Market</dt>
+                <dd id="market-question">Waiting for session start</dd>
+              </div>
+              <div>
+                <dt>Slug</dt>
+                <dd id="market-slug">-</dd>
+              </div>
+              <div>
+                <dt>Spot BTC</dt>
+                <dd id="spot-price">-</dd>
+              </div>
+              <div>
+                <dt>Reserved Cash</dt>
+                <dd id="reserved-cash">$0.00</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="detail-card">
+            <div class="section-header">
+              <h2>Open Position</h2>
+              <span id="position-state" class="inline-badge">None</span>
+            </div>
+            <dl class="detail-list">
+              <div>
+                <dt>Side</dt>
+                <dd id="position-side">-</dd>
+              </div>
+              <div>
+                <dt>Size</dt>
+                <dd id="position-size">-</dd>
+              </div>
+              <div>
+                <dt>Entry / Target / Stop</dt>
+                <dd id="position-prices">-</dd>
+              </div>
+              <div>
+                <dt>Trade Plan</dt>
+                <dd id="position-outcome-label">-</dd>
+              </div>
+              <div>
+                <dt>Thesis</dt>
+                <dd id="position-thesis">-</dd>
+              </div>
+            </dl>
+          </article>
+        </section>
+
+        <section class="detail-grid analytics-grid">
+          <article class="detail-card chart-card">
+            <div class="section-header">
+              <h2>Equity Curve</h2>
+              <span id="equity-delta" class="inline-badge">Flat</span>
+            </div>
+            <div class="chart-frame">
+              <svg
+                id="equity-chart"
+                viewBox="0 0 640 220"
+                preserveAspectRatio="none"
+              >
+                <path id="equity-area" class="equity-area" d=""></path>
+                <path id="equity-line" class="equity-line" d=""></path>
+              </svg>
+              <div id="equity-chart-empty" class="chart-empty">
+                Start a simulation to build the curve.
+              </div>
+            </div>
+          </article>
+
+          <article class="detail-card trades-card">
+            <div class="section-header">
+              <h2>Recent Closed Trades</h2>
+              <span id="trade-summary" class="inline-badge"
+                >No closed trades</span
+              >
+            </div>
+            <div id="trade-history" class="trade-history">
+              <p class="empty-state">No trades closed yet.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="events-card">
+          <div class="section-header">
+            <h2>Recent Simulation Events</h2>
+            <span class="inline-badge">Live Polling</span>
+          </div>
+          <div id="events-list" class="events-list">
+            <p class="empty-state">No events yet.</p>
+          </div>
+        </section>
+
+        <!-- Momentum Strategy Performance -->
+        <section class="detail-grid">
+          <article class="detail-card">
+            <div class="section-header">
+              <h2>Momentum Strategy Performance</h2>
+              <span id="momentum-perf-badge" class="inline-badge"
+                >Loading...</span
+              >
+            </div>
+            <dl class="detail-list" id="momentum-performance-list">
+              <p class="empty-state">No data yet. Run a backtest.</p>
+            </dl>
+          </article>
+
+          <article class="detail-card">
+            <div class="section-header">
+              <h2>Success Rate (0.85→0.95)</h2>
+              <span id="success-rate-badge" class="inline-badge">-</span>
+            </div>
+            <div class="metric-large">
+              <strong id="success-rate-value">0%</strong>
+              <span>of entries reached target before forced exit</span>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      window.SIMULATOR_POLL_INTERVAL_MS = 1500;
+    </script>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
